@@ -12,6 +12,7 @@ class DefaultCommandsTest {
     void registryContainsAboutAuthorAndHelp() {
         CommandRegistry registry = DefaultCommands.createRegistry();
 
+        assertTrue(registry.find("strength").isPresent());
         assertTrue(registry.find("about").isPresent());
         assertTrue(registry.find("author").isPresent());
         assertTrue(registry.find("help").isPresent());
@@ -24,6 +25,7 @@ class DefaultCommandsTest {
 
         String text = help.execute(new Request(1L, "help", List.of())).text();
 
+        assertTrue(text.contains("/strength"));
         assertTrue(text.contains("/about"));
         assertTrue(text.contains("/author"));
         assertTrue(text.contains("/help"));
