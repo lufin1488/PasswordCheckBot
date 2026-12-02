@@ -40,13 +40,13 @@ public final class GenCommand implements Command {
         return """
                 Генерация безопасного пароля.
                 Длина: от 8 до 128 символов.
-
+                
                 Примеры:
                 /gen
                 /gen 16
                 /gen 20 --letters --digits
                 /gen 12 --symbols
-
+                
                 Если типы символов не указаны,
                 используются буквы, цифры и спецсимволы.
                 """;

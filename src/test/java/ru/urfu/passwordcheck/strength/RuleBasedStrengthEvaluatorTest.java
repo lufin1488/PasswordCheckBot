@@ -1,6 +1,8 @@
 package ru.urfu.passwordcheck.strength;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Set;
 
@@ -15,112 +17,7 @@ class RuleBasedStrengthEvaluatorTest {
                     )
             );
 
-    @Test
-    void shortPasswordIsWeak() {
-        StrengthResult result = evaluator.evaluate("aB7!kQ2");
-
-        assertEquals(StrengthLevel.WEAK, result.level());
-        assertTrue(result.reasons().contains(
-                "Пароль слишком короткий"
-        ));
-    }
-
-    @Test
-    void longPasswordWithOneCategoryIsMedium() {
-        StrengthResult result =
-                evaluator.evaluate("mzkvprtxhwnjqfyds");
-
-        assertEquals(StrengthLevel.MEDIUM, result.level());
-        assertTrue(result.reasons().contains(
-                "Низкое разнообразие символов"
-        ));
-    }
-
-    @Test
-    void dominantDictionaryWordMakesPasswordWeak() {
-        StrengthResult result =
-                evaluator.evaluate("Password7!kR2@Lm");
-
-        assertEquals(StrengthLevel.WEAK, result.level());
-        assertTrue(result.reasons().contains(
-                "Пароль содержит распространённые слова"
-        ));
-    }
-
-    @Test
-    void shortDictionaryWordLimitsPasswordToMedium() {
-        StrengthResult result =
-                evaluator.evaluate("xT7#adminQ9!kR8p");
-
-        assertEquals(StrengthLevel.MEDIUM, result.level());
-        assertTrue(result.reasons().contains(
-                "Пароль содержит распространённые слова"
-        ));
-    }
-
-    @Test
-    void detectsLeetSubstitutions() {
-        StrengthResult result = evaluator.evaluate("P@ssw0rd");
-
-        assertEquals(StrengthLevel.WEAK, result.level());
-        assertTrue(result.reasons().contains(
-                "Обнаружено словарное слово с типовыми подстановками"
-        ));
-    }
-
-    @Test
-    void detectsAscendingSequence() {
-        StrengthResult result =
-                evaluator.evaluate("X!123456789kR2@z");
-
-        assertEquals(StrengthLevel.WEAK, result.level());
-        assertTrue(result.reasons().contains(
-                "Обнаружена последовательность букв или цифр"
-        ));
-    }
-
-    @Test
-    void detectsDescendingSequence() {
-        StrengthResult result =
-                evaluator.evaluate("X!987654321kR2@z");
-
-        assertEquals(StrengthLevel.WEAK, result.level());
-        assertTrue(result.reasons().contains(
-                "Обнаружена последовательность букв или цифр"
-        ));
-    }
-
-    @Test
-    void detectsMultipleWeaknesses() {
-        StrengthResult result =
-                evaluator.evaluate("passwordabcdefghij");
-
-        assertEquals(StrengthLevel.WEAK, result.level());
-
-        assertTrue(result.reasons().contains(
-                "Низкое разнообразие символов"
-        ));
-
-        assertTrue(result.reasons().contains(
-                "Пароль содержит распространённые слова"
-        ));
-
-        assertTrue(result.reasons().contains(
-                "Обнаружена последовательность букв или цифр"
-        ));
-    }
-
-    @Test
-    void passwordWithoutDetectedWeaknessesIsStrong() {
-        StrengthResult result =
-                evaluator.evaluate("xT7#mQ9!vL2@kR8p");
-
-        assertEquals(StrengthLevel.STRONG, result.level());
-    }
-
-
-
-
+    // 1. Допустимость входных данных
 
     @Test
     void rejectsNullPassword() {
@@ -136,5 +33,96 @@ class RuleBasedStrengthEvaluatorTest {
                 IllegalArgumentException.class,
                 () -> evaluator.evaluate("")
         );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Ab7!", " ", "~"})
+    void acceptsValidPassword(String password) {
+        assertDoesNotThrow(() -> evaluator.evaluate(password));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Привет", "abc\n", "\u001F", "\u007F"})
+    void rejectsInvalidCharacters(String password) {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> evaluator.evaluate(password)
+        );
+    }
+
+    // 2. Ожидаемое поведение
+
+    @Test
+    void detectsDate() {
+        StrengthResult result = evaluator.evaluate("01.05.2005");
+
+        assertTrue(result.reasons().contains(
+                "Пароль содержит календарную дату"
+        ));
+
+        assertEquals(18.16, result.entropy(), 0.01);
+    }
+
+    @Test
+    void ignoresInvalidDate() {
+        StrengthResult result = evaluator.evaluate("31.02.2005");
+
+        assertFalse(result.reasons().contains(
+                "Пароль содержит календарную дату"
+        ));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"password", "Password", "P@ssw0rd", "qwerty"})
+    void detectsDictionaryPatterns(String password) {
+        StrengthResult result = evaluator.evaluate(password);
+
+        assertTrue(result.reasons().contains(
+                "Обнаружены словарные совпадения"
+        ));
+
+        assertTrue(result.score() < 50);
+    }
+
+    @Test
+    void randomLikePasswordGetsMaximumScore() {
+        StrengthResult result =
+                evaluator.evaluate("xT7#mQ9!vL2@kR8p");
+
+        assertEquals(100, result.score());
+
+        assertEquals(
+                16 * Math.log(95) / Math.log(2),
+                result.entropy(),
+                0.0001
+        );
+
+        assertTrue(result.reasons().contains(
+                "Предсказуемые шаблоны не обнаружены"
+        ));
+    }
+
+    @Test
+    void detectsRepeatedGroups() {
+        StrengthResult result =
+                evaluator.evaluate("Ab7!Ab7!Ab7!Ab7!");
+
+        assertTrue(result.reasons().contains(
+                "Пароль состоит из повторяющихся групп"
+        ));
+
+        assertEquals(28.28, result.entropy(), 0.01);
+    }
+
+    @Test
+    void detectsRepeatedCharacters() {
+        StrengthResult result =
+                evaluator.evaluate("Ab7777!kQ9");
+
+        assertTrue(result.reasons().contains(
+                "Обнаружены повторения одинаковых символов"
+        ));
+
+        assertTrue(result.score() < 100);
     }
 }

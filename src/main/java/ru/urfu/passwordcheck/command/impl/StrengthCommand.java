@@ -6,11 +6,18 @@ import ru.urfu.passwordcheck.command.Response;
 import ru.urfu.passwordcheck.strength.StrengthEvaluator;
 import ru.urfu.passwordcheck.strength.StrengthResult;
 
+import java.util.Locale;
 import java.util.Objects;
 
 public final class StrengthCommand implements Command {
 
     private final StrengthEvaluator evaluator;
+
+    private static final double ONLINE_SPEED = 10;
+    private static final double SLOW_HASH_SPEED = 10_000;
+    private static final double FAST_HASH_SPEED = 10_000_000_000.0;
+
+    private static final Locale RU = Locale.forLanguageTag("ru-RU");
 
     public StrengthCommand(StrengthEvaluator evaluator) {
         this.evaluator = Objects.requireNonNull(evaluator);
@@ -34,16 +41,18 @@ public final class StrengthCommand implements Command {
     @Override
     public String help() {
         return """
-                Оценка стойкости пароля.
-
+                Оценка стойкости пароля по шкале от 0 до 100.
+                
                 Использование:
                 /strength <пароль>
-
-                Проверяются длина, состав, словарные слова,
-                повторения и распространённые комбинации.
-
-                Не отправляйте действующие пароли:
-                сообщения боту не имеют сквозного шифрования.
+                
+                Проверяются длина, состав, словарные совпадения,
+                типовые подстановки, повторения и даты.
+                
+                Поддерживаются печатные ASCII-символы.
+                Время подбора рассчитывается приблизительно.
+                
+                Не отправляйте действующие пароли в Telegram.
                 """;
     }
 
@@ -62,32 +71,95 @@ public final class StrengthCommand implements Command {
         try {
             StrengthResult result = evaluator.evaluate(password);
 
-            String level = switch (result.level()) {
-                case WEAK -> "Слабый";
-                case MEDIUM -> "Средний";
-                case STRONG -> "Сильный";
-            };
-
             StringBuilder answer = new StringBuilder();
 
-            answer.append("Оценка стойкости пароля:\n");
-            answer.append("Уровень: ").append(level).append("\n");
-            answer.append("\nПричины:\n");
+            answer.append("Оценка стойкости пароля:\n\n");
+
+            answer.append("Баллы: ")
+                    .append(result.score())
+                    .append("/100\n");
+
+            answer.append("Оценочная сложность: ")
+                    .append(String.format(RU, "%.2f", result.entropy()))
+                    .append(" бит\n");
+
+            answer.append("\nПриблизительное время подбора:\n");
+
+            answer.append("• Онлайн (10 попыток/с): ")
+                    .append(formatCrackTime(
+                            result.estimatedCrackSeconds(ONLINE_SPEED)))
+                    .append("\n");
+
+            answer.append("• Медленный хеш (10 тыс. попыток/с): ")
+                    .append(formatCrackTime(
+                            result.estimatedCrackSeconds(SLOW_HASH_SPEED)))
+                    .append("\n");
+
+            answer.append("• Быстрый хеш (10 млрд попыток/с): ")
+                    .append(formatCrackTime(
+                            result.estimatedCrackSeconds(FAST_HASH_SPEED)))
+                    .append("\n");
+
+            answer.append("\nРезультаты анализа:\n");
 
             for (String reason : result.reasons()) {
                 answer.append("• ").append(reason).append("\n");
             }
 
             answer.append(
-                    "\nНе отправляйте действующие пароли в Telegram."
+                    "\nВремя рассчитано для условных скоростей подбора."
             );
+
 
             return new Response(answer.toString());
 
-        } catch (RuntimeException exception) {
+        } catch (IllegalArgumentException e) {
+            return new Response(
+                    "Некорректный пароль или неподдерживаемые символы."
+            );
+        } catch (RuntimeException e) {
             return new Response(
                     "Не удалось оценить стойкость пароля."
             );
         }
+    }
+
+    private static String formatCrackTime(double seconds) {
+
+        if (Double.isInfinite(seconds)) {
+            return "За пределами расчётного диапазона";
+        }
+
+        if (Double.isNaN(seconds) || seconds < 0) {
+            return "Не удалось рассчитать";
+        }
+
+        if (seconds < 1) {
+            return "Менее секунды";
+        }
+
+        if (seconds < 60) {
+            return String.format(RU, "%.2f сек.", seconds);
+        }
+
+        if (seconds < 3600) {
+            return String.format(RU, "%.2f мин.", seconds / 60);
+        }
+
+        if (seconds < 86400) {
+            return String.format(RU, "%.2f ч.", seconds / 3600);
+        }
+
+        if (seconds < 31_536_000) {
+            return String.format(RU, "%.2f дн.", seconds / 86400);
+        }
+
+        double years = seconds / 31_536_000;
+
+        if (years >= 1_000_000_000) {
+            return String.format(RU, "%.2e лет", years);
+        }
+
+        return String.format(RU, "%,.2f лет", years);
     }
 }
