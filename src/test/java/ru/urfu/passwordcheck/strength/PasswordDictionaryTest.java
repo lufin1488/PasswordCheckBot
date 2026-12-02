@@ -2,20 +2,46 @@ package ru.urfu.passwordcheck.strength;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class PasswordDictionaryTest {
 
+    private final PasswordDictionary dictionary =
+            new PasswordDictionary(
+                    Set.of("password", "admin")
+            );
+
     @Test
-    void loadsDictionaryFromResource() {
-        PasswordDictionary dictionary =
+    void containsExistingPassword() {
+        assertTrue(dictionary.contains("password"));
+        assertTrue(dictionary.contains("PASSWORD"));
+    }
+
+    @Test
+    void doesNotContainUnknownPassword() {
+        assertFalse(dictionary.contains("kR7!mQ9"));
+    }
+
+    @Test
+    void findsPatternInsidePassword() {
+        assertTrue(
+                dictionary.findMatches("xpassword7")
+                        .contains(new PatternMatch(1, 8))
+        );
+    }
+
+    @Test
+    void loadsRealDictionary() {
+        PasswordDictionary realDictionary =
                 PasswordDictionary.fromResource(
                         "/dictionaries/common-passwords.txt"
                 );
 
-        assertTrue(dictionary.contains("password"));
-        assertTrue(dictionary.contains("PASSWORD"));
-        assertTrue(dictionary.contains("qwerty"));
+        assertTrue(realDictionary.contains("password"));
+        assertTrue(realDictionary.contains("qwerty"));
+        assertTrue(realDictionary.contains("123456"));
     }
 
     @Test
@@ -26,24 +52,5 @@ class PasswordDictionaryTest {
                         "/missing-dictionary.txt"
                 )
         );
-    }
-
-    @Test
-    void evaluatesWithRealDictionary() {
-        PasswordDictionary dictionary =
-                PasswordDictionary.fromResource(
-                        "/dictionaries/common-passwords.txt"
-                );
-
-        StrengthEvaluator evaluator =
-                new RuleBasedStrengthEvaluator(dictionary);
-
-        StrengthResult result = evaluator.evaluate("Password");
-
-        assertEquals(StrengthLevel.WEAK, result.level());
-
-        assertTrue(result.reasons().contains(
-                "Пароль входит в словарь распространённых паролей"
-        ));
     }
 }

@@ -29,8 +29,8 @@ public class AuthorCommand implements Command {
     @Override
     public Response execute(Request request) {
         return new Response("""
-        Шека Николай (https://github.com/Pelmen535)
-        Мокин Максим (https://github.com/lufin1488)
-        """);
+                Шека Николай (https://github.com/Pelmen535)
+                Мокин Максим (https://github.com/lufin1488)
+                """);
     }
 }

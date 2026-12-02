@@ -1,15 +1,8 @@
 package ru.urfu.passwordcheck.strength;
 
-import java.nio.file.NoSuchFileException;
-import java.util.Set;
-import java.util.HashSet;
-import java.util.Locale;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.UncheckedIOException;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.*;
 
 public class PasswordDictionary {
 
@@ -60,10 +53,10 @@ public class PasswordDictionary {
 
         return new PasswordDictionary(words);
     }
-    public int matchedCharacters(String password) {
-        String text = password.toLowerCase(Locale.ROOT);
-        boolean[] covered = new boolean[text.length()];
 
+    public List<PatternMatch> findMatches(String password) {
+        String text = password.toLowerCase(Locale.ROOT);
+        List<PatternMatch> matches = new ArrayList<>();
         for (String word : dictionary) {
             if (word.length() < 4) {
                 continue;
@@ -72,23 +65,15 @@ public class PasswordDictionary {
             int index = text.indexOf(word);
 
             while (index != -1) {
-                for (int i = index; i < index + word.length(); i++) {
-                    covered[i] = true;
-                }
-
+                PatternMatch newMatch = new PatternMatch(index, word.length());
+                matches.add(newMatch);
                 index = text.indexOf(word, index + 1);
             }
         }
-
-        int count = 0;
-
-        for (boolean value : covered) {
-            if (value) {
-                count++;
-            }
-        }
-
-        return count;
+        return matches;
     }
 
+    public int size() {
+        return dictionary.size();
+    }
 }

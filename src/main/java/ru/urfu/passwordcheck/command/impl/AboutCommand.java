@@ -29,9 +29,9 @@ public class AboutCommand implements Command {
     @Override
     public Response execute(Request request) {
         return new Response("""
-        PasswordCheck — бот для парольной гигиены.
-        Генерирует пароли, оценивает их стойкость и проверяет по базе утечек.
-        Ни один пароль не сохраняется.
-        """);
+                PasswordCheck — бот для парольной гигиены.
+                Генерирует пароли, оценивает их стойкость и проверяет по базе утечек.
+                Ни один пароль не сохраняется.
+                """);
     }
 }
