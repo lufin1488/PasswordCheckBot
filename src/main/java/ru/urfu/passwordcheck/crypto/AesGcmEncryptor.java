@@ -57,21 +57,20 @@ public final class AesGcmEncryptor implements Encryptor {
     public String decrypt(String ciphertext) throws CryptoException {
         Objects.requireNonNull(ciphertext, "В качестве текста передано Null");
         byte[] data;
-        try{
-            data=Base64.getDecoder().decode(ciphertext);
-        }
-        catch (IllegalArgumentException exception){
+        try {
+            data = Base64.getDecoder().decode(ciphertext);
+        } catch (IllegalArgumentException exception) {
             throw new CryptoException("Некорректный зашифрованный текст", exception);
         }
-        if (data.length< IV_LENGTH_BYTES+(TAG_LENGTH_BITS/8)){
+        if (data.length < IV_LENGTH_BYTES + (TAG_LENGTH_BITS / 8)) {
             throw new CryptoException("Зашифрованные данные слишком короткие");
         }
 
         byte[] iv = new byte[IV_LENGTH_BYTES];
         System.arraycopy(data, 0, iv, 0, IV_LENGTH_BYTES);
 
-        byte[] encrypted = new byte[data.length-IV_LENGTH_BYTES];
-        System.arraycopy(data, IV_LENGTH_BYTES, encrypted, 0, data.length-IV_LENGTH_BYTES);
+        byte[] encrypted = new byte[data.length - IV_LENGTH_BYTES];
+        System.arraycopy(data, IV_LENGTH_BYTES, encrypted, 0, data.length - IV_LENGTH_BYTES);
 
         try {
             Cipher cipher = Cipher.getInstance(TRANSFORMATION);
