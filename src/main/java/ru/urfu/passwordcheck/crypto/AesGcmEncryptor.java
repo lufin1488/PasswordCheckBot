@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.security.SecureRandom;
 
 public final class AesGcmEncryptor implements Encryptor {
-    private static final int KEY_LENGTH_BYTES = 32;
+    static final int KEY_LENGTH_BYTES = 32;
     private static final int IV_LENGTH_BYTES = 12;
     private static final int TAG_LENGTH_BITS = 128;
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";
