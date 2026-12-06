@@ -51,8 +51,6 @@ public final class StrengthCommand implements Command {
                 
                 Поддерживаются печатные ASCII-символы.
                 Время подбора рассчитывается приблизительно.
-                
-                Не отправляйте действующие пароли в Telegram.
                 """;
     }
 
