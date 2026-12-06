@@ -5,6 +5,8 @@ import ru.urfu.passwordcheck.command.impl.*;
 import ru.urfu.passwordcheck.generator.SecurePasswordGenerator;
 import ru.urfu.passwordcheck.strength.PasswordDictionary;
 import ru.urfu.passwordcheck.strength.RuleBasedStrengthEvaluator;
+import ru.urfu.passwordcheck.storage.UserRepository;
+import ru.urfu.passwordcheck.storage.ServiceRepository;
 
 public final class DefaultCommands {
 
@@ -27,6 +29,17 @@ public final class DefaultCommands {
                 )
         );
         registry.register(new HelpCommand(registry));
+
+        return registry;
+    }
+    public static CommandRegistry createRegistry(
+            UserRepository users,
+            ServiceRepository services) {
+
+        CommandRegistry registry = createRegistry();
+
+        registry.register(new StartCommand(users));
+        registry.register(new ServicesCommand(users, services));
 
         return registry;
     }
