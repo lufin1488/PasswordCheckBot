@@ -6,15 +6,66 @@ import ru.urfu.passwordcheck.command.DefaultCommands;
 import ru.urfu.passwordcheck.config.BotConfig;
 import ru.urfu.passwordcheck.transport.TelegramTransport;
 
+import ru.urfu.passwordcheck.crypto.AesGcmEncryptor;
+import ru.urfu.passwordcheck.crypto.Encryptor;
+import ru.urfu.passwordcheck.crypto.EnvKeyProvider;
+import ru.urfu.passwordcheck.crypto.CryptoException;
+
+import ru.urfu.passwordcheck.storage.Database;
+import ru.urfu.passwordcheck.storage.UserRepository;
+import ru.urfu.passwordcheck.storage.ServiceRepository;
+import ru.urfu.passwordcheck.storage.SqliteUserRepository;
+import ru.urfu.passwordcheck.storage.SqliteServiceRepository;
+import ru.urfu.passwordcheck.storage.StorageException;
+
+import java.nio.file.Path;
+
 public class Main {
+
     public static void main(String[] args) {
         BotConfig config = BotConfig.fromEnvironment();
 
-        CommandRegistry registry = DefaultCommands.createRegistry();
+        CommandRegistry registry;
+
+        try {
+            String databasePath = System.getenv("DB_PATH");
+
+            if (databasePath == null || databasePath.isBlank()) {
+                databasePath = "data/passwordcheck.db";
+            }
+
+            Encryptor encryptor = new AesGcmEncryptor(
+                    new EnvKeyProvider().loadKey()
+            );
+
+            Database database = new Database(
+                    Path.of(databasePath)
+            );
+
+            UserRepository users =
+                    new SqliteUserRepository(database);
+
+            ServiceRepository services =
+                    new SqliteServiceRepository(
+                            database, encryptor
+                    );
+
+            registry = DefaultCommands.createRegistry(
+                    users, services
+            );
+
+        } catch (StorageException | CryptoException exception) {
+            System.err.println(
+                    "Не удалось запустить хранилище: "
+                            + exception.getMessage()
+            );
+            return;
+        }
 
         TelegramTransport transport = new TelegramTransport(
                 config.token(),
                 new CommandMessageHandler(registry));
+
         transport.start();
         System.out.println("Бот запущен");
     }

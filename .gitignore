@@ -50,3 +50,6 @@ desktop.ini
 # Maven
 target/
 !.mvn/wrapper/maven-wrapper.properties
+
+# SQLite database
+data/
