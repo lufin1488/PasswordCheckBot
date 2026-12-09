@@ -17,7 +17,7 @@ class RuleBasedStrengthEvaluatorTest {
                     )
             );
 
-    // 1. Допустимость входных данных
+    //допустимость входных данных
 
     @Test
     void rejectsNullPassword() {
@@ -50,7 +50,7 @@ class RuleBasedStrengthEvaluatorTest {
         );
     }
 
-    // 2. Ожидаемое поведение
+    //ожидаемое поведение
 
     @Test
     void detectsDate() {
