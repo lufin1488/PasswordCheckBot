@@ -10,7 +10,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Анализатор предсказуемых шаблонов пароля.
+ * Ищет в пароле предсказуемые куски, кроме словарных слов:
+ * повторы одного символа, даты и пароль из повторяющейся группы.
+ * За каждый такой кусок считает штраф — на сколько бит он
+ * ослабляет пароль.
  */
 final class PasswordPatternAnalyzer {
 
@@ -21,8 +24,11 @@ final class PasswordPatternAnalyzer {
     );
 
     /**
-     * @param dictionaryAnalyzer анализатор словарных совпадений
-     * @throws NullPointerException если анализатор равен null
+     * Создаёт анализатор.
+     *
+     * @param dictionaryAnalyzer анализатор словаря, нужен,
+     *                           чтобы проверить повторяющуюся группу
+     * @throws NullPointerException если анализатор {@code null}
      */
     PasswordPatternAnalyzer(
             DictionaryPatternAnalyzer dictionaryAnalyzer) {
@@ -30,6 +36,12 @@ final class PasswordPatternAnalyzer {
                 Objects.requireNonNull(dictionaryAnalyzer);
     }
 
+    /**
+     * Штрафы за найденные куски.
+     *
+     * @param repeatedPenalties штрафы за повторы одного символа
+     * @param datePenalties штрафы за даты
+     */
     record PatternPenalties(
             Map<PatternMatch, Double> repeatedPenalties,
             Map<PatternMatch, Double> datePenalties
@@ -37,9 +49,11 @@ final class PasswordPatternAnalyzer {
     }
 
     /**
-     * @param password проверенный пароль
-     * @param alphabetSize размер алфавита
-     * @return штрафы за повторения символов и даты
+     * Ищет повторы одного символа и даты.
+     *
+     * @param password пароль
+     * @param alphabetSize размер алфавита пароля
+     * @return штрафы за найденное
      */
     PatternPenalties findPenalties(
             String password, int alphabetSize) {
@@ -50,6 +64,13 @@ final class PasswordPatternAnalyzer {
         );
     }
 
+    /**
+     * Ищет 4 и больше одинаковых символов подряд.
+     *
+     * @param password пароль
+     * @param alphabetSize размер алфавита пароля
+     * @return штрафы за найденные повторы
+     */
     private Map<PatternMatch, Double> findRepeatedCharacterPenalties(
             String password, int alphabetSize) {
 
@@ -90,6 +111,14 @@ final class PasswordPatternAnalyzer {
         return penalties;
     }
 
+    /**
+     * Ищет настоящие даты вида ДДММГГГГ, через {@code .}, {@code -},
+     * {@code /} или слитно. Годы с 1900 по 2099.
+     *
+     * @param password пароль
+     * @param alphabetSize размер алфавита пароля
+     * @return штрафы за найденные даты
+     */
     private Map<PatternMatch, Double> findDatePenalties(
             String password, int alphabetSize) {
 
@@ -139,9 +168,12 @@ final class PasswordPatternAnalyzer {
     }
 
     /**
-     * @param password проверенный пароль
-     * @param alphabetSize размер алфавита
-     * @return штраф за повторяющиеся группы символов
+     * Проверяет, не состоит ли весь пароль из одной повторяющейся
+     * группы, например {@code abcabcabc}.
+     *
+     * @param password пароль
+     * @param alphabetSize размер алфавита пароля
+     * @return штраф в битах или {@code 0}, если повтора нет
      */
     double calculateRepeatedPasswordPenalty(
             String password, int alphabetSize) {
@@ -209,9 +241,12 @@ final class PasswordPatternAnalyzer {
     }
 
     /**
-     * @param penalties совпадения и соответствующие штрафы
-     * @param length длина строки
-     * @return максимальный штраф по непересекающимся совпадениям
+     * Выбирает непересекающиеся куски с самым большим общим штрафом,
+     * чтобы одни и те же символы не штрафовались дважды.
+     *
+     * @param penalties найденные куски и штрафы за них
+     * @param length длина пароля
+     * @return общий штраф в битах
      */
     double calculateTotalPenalty(
             Map<PatternMatch, Double> penalties, int length) {

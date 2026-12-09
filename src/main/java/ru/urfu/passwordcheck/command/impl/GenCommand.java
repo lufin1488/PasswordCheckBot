@@ -10,12 +10,25 @@ import ru.urfu.passwordcheck.generator.PasswordGenerator;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Команда {@code /gen}: генерирует случайный пароль.
+ *
+ * <p>Принимает длину и флаги {@code --letters}, {@code --digits},
+ * {@code --symbols} в любом порядке. По умолчанию длина 16,
+ * а без флагов берутся все виды символов.
+ */
 public final class GenCommand implements Command {
 
     private static final int DEFAULT_LENGTH = 16;
 
     private final PasswordGenerator generator;
 
+    /**
+     * Создаёт команду.
+     *
+     * @param generator генератор паролей
+     * @throws NullPointerException если генератор {@code null}
+     */
     public GenCommand(PasswordGenerator generator) {
         this.generator = Objects.requireNonNull(generator);
     }
@@ -52,6 +65,15 @@ public final class GenCommand implements Command {
                 """;
     }
 
+    /**
+     * Генерирует пароль по аргументам.
+     *
+     * <p>Если с аргументами что-то не так, пишет, что именно,
+     * и как правильно вызывать.
+     *
+     * @param request запрос пользователя
+     * @return пароль или сообщение об ошибке
+     */
     @Override
     public Response execute(Request request) {
         final GenerationOptions options;
@@ -79,6 +101,14 @@ public final class GenCommand implements Command {
         }
     }
 
+    /**
+     * Разбирает аргументы в параметры генерации.
+     *
+     * @param args аргументы команды
+     * @return параметры генерации
+     * @throws IllegalArgumentException если аргумент неизвестный, повторяется
+     *                                  или длина не подходит
+     */
     private GenerationOptions parseOptions(List<String> args) {
         int length = DEFAULT_LENGTH;
 

@@ -8,10 +8,19 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * Хранилище пользователей в SQLite.
+ */
 public class SqliteUserRepository implements UserRepository {
 
     private final Database database;
 
+    /**
+     * Создаёт хранилище.
+     *
+     * @param database база данных
+     * @throws NullPointerException если база {@code null}
+     */
     public SqliteUserRepository(Database database) {
         this.database = Objects.requireNonNull(database);
     }

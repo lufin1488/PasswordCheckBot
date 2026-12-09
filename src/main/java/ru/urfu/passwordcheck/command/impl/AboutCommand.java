@@ -4,7 +4,16 @@ import ru.urfu.passwordcheck.command.Command;
 import ru.urfu.passwordcheck.command.Request;
 import ru.urfu.passwordcheck.command.Response;
 
+/**
+ * Команда {@code /about}: рассказывает, зачем нужен бот.
+ */
 public class AboutCommand implements Command {
+
+    /**
+     * Создаёт команду.
+     */
+    public AboutCommand() {
+    }
 
     @Override
     public String name() {

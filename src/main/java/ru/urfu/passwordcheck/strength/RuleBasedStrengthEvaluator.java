@@ -7,8 +7,10 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Оценивает стойкость пароля на основе энтропии
- * и обнаруженных предсказуемых шаблонов.
+ * Оценивает стойкость пароля по длине, составу символов и найденным
+ * предсказуемым кускам: словарным словам с подстановками, датам и повторам.
+ *
+ * <p>Пароль на 80 бит и больше получает 100 баллов.
  */
 public final class RuleBasedStrengthEvaluator
         implements StrengthEvaluator {
@@ -17,10 +19,10 @@ public final class RuleBasedStrengthEvaluator
     private final PasswordPatternAnalyzer patternAnalyzer;
 
     /**
-     * Создаёт оценщик стойкости паролей.
+     * Создаёт оценщик.
      *
-     * @param dictionary словарь распространённых паролей
-     * @throws NullPointerException если словарь равен null
+     * @param dictionary словарь частых паролей
+     * @throws NullPointerException если словарь {@code null}
      */
     public RuleBasedStrengthEvaluator(
             PasswordDictionary dictionary
@@ -33,13 +35,13 @@ public final class RuleBasedStrengthEvaluator
     }
 
     /**
-     * Вычисляет энтропию и итоговую оценку стойкости пароля.
+     * Считает сложность пароля в битах, баллы и объяснения.
      *
-     * @param password оцениваемый пароль
-     * @return результат оценки стойкости пароля
-     * @throws NullPointerException если пароль равен null
+     * @param password пароль
+     * @return результат оценки
+     * @throws NullPointerException если пароль {@code null}
      * @throws IllegalArgumentException если пароль пустой
-     *         или содержит недопустимые символы
+     *                                  или в нём недопустимые символы
      */
     @Override
     public StrengthResult evaluate(String password) {
@@ -62,7 +64,6 @@ public final class RuleBasedStrengthEvaluator
         double baseEntropy =
                 PasswordEntropyCalculator.calculateBaseEntropy(password);
 
-        // 1. Поиск шаблонов
         // 1. Поиск шаблонов
         Map<PatternMatch, Double> dictionaryPenalties =
                 dictionaryAnalyzer.findPenalties(password, alphabetSize);

@@ -6,10 +6,23 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * Достаёт из сообщения команду и запускает её.
+ *
+ * <p>Сообщение должно начинаться со {@code /}. Первое слово — имя
+ * команды, остальные — аргументы. На пустое сообщение, текст
+ * без слеша или неизвестную команду отвечает подсказкой про {@code /help}.
+ */
 public final class CommandMessageHandler implements MessageHandler {
 
     private final CommandRegistry registry;
 
+    /**
+     * Создаёт обработчик, который ищет команды в реестре.
+     *
+     * @param registry реестр команд
+     * @throws NullPointerException если реестр {@code null}
+     */
     public CommandMessageHandler(CommandRegistry registry) {
         this.registry = Objects.requireNonNull(registry);
     }

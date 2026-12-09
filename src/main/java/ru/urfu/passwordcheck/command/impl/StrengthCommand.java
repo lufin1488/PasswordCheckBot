@@ -9,6 +9,12 @@ import ru.urfu.passwordcheck.strength.StrengthResult;
 import java.util.Locale;
 import java.util.Objects;
 
+/**
+ * Команда {@code /strength}: оценивает стойкость пароля.
+ *
+ * <p>Показывает баллы от 0 до 100, сложность в битах, сколько примерно
+ * займёт подбор на трёх скоростях и что в пароле слабое.
+ */
 public final class StrengthCommand implements Command {
 
     private final StrengthEvaluator evaluator;
@@ -19,6 +25,12 @@ public final class StrengthCommand implements Command {
 
     private static final Locale RU = Locale.forLanguageTag("ru-RU");
 
+    /**
+     * Создаёт команду.
+     *
+     * @param evaluator оценщик стойкости
+     * @throws NullPointerException если оценщик {@code null}
+     */
     public StrengthCommand(StrengthEvaluator evaluator) {
         this.evaluator = Objects.requireNonNull(evaluator);
     }
@@ -54,6 +66,13 @@ public final class StrengthCommand implements Command {
                 """;
     }
 
+    /**
+     * Оценивает пароль из единственного аргумента.
+     *
+     * @param request запрос пользователя
+     * @return оценка или сообщение об ошибке, если пароля нет,
+     *         аргументов несколько или в пароле неподдерживаемые символы
+     */
     @Override
     public Response execute(Request request) {
 
@@ -122,6 +141,13 @@ public final class StrengthCommand implements Command {
         }
     }
 
+    /**
+     * Переводит время подбора в понятные единицы:
+     * секунды, минуты, часы, дни или годы.
+     *
+     * @param seconds время в секундах
+     * @return время текстом
+     */
     private static String formatCrackTime(double seconds) {
 
         if (Double.isInfinite(seconds)) {

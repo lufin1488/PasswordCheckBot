@@ -4,6 +4,12 @@ package ru.urfu.passwordcheck.generator;
 import java.security.SecureRandom;
 import java.util.Objects;
 
+/**
+ * Генерирует пароли через {@link SecureRandom}, то есть случайность
+ * подходит для паролей.
+ *
+ * <p>Спецсимволы берутся из набора {@code !@#$%^&*}.
+ */
 public final class SecurePasswordGenerator implements PasswordGenerator {
 
     private static final String LETTERS =
@@ -15,6 +21,20 @@ public final class SecurePasswordGenerator implements PasswordGenerator {
 
     private final SecureRandom random = new SecureRandom();
 
+    /**
+     * Создаёт генератор.
+     */
+    public SecurePasswordGenerator() {
+    }
+
+    /**
+     * Генерирует пароль, где есть хотя бы по одному символу
+     * каждого выбранного вида.
+     *
+     * @param options длина и какие символы брать
+     * @return новый пароль
+     * @throws NullPointerException если параметры {@code null}
+     */
     @Override
     public String generate(GenerationOptions options) {
         Objects.requireNonNull(options, "options");
@@ -56,6 +76,13 @@ public final class SecurePasswordGenerator implements PasswordGenerator {
         return password;
     }
 
+    /**
+     * Есть ли в тексте хоть один символ из набора.
+     *
+     * @param text текст
+     * @param characters набор символов
+     * @return {@code true}, если есть
+     */
     private static boolean containsAny(String text, String characters) {
         for (int i = 0; i < text.length(); i++) {
             if (characters.indexOf(text.charAt(i)) >= 0) {

@@ -20,8 +20,30 @@ import ru.urfu.passwordcheck.storage.StorageException;
 
 import java.nio.file.Path;
 
+/**
+ * Точка входа. Собирает все части бота и запускает его.
+ */
 public class Main {
 
+    private Main() {
+    }
+
+    /**
+     * Запускает бота.
+     *
+     * <p>Нужны переменные окружения:
+     * <ul>
+     *     <li>{@code BOT_TOKEN} — токен бота;</li>
+     *     <li>{@code DB_ENCRYPTION_KEY} — ключ шифрования базы;</li>
+     *     <li>{@code DB_PATH} — путь к базе, необязательно,
+     *         по умолчанию {@code data/passwordcheck.db}.</li>
+     * </ul>
+     *
+     * <p>Если с базой или ключом что-то не так, бот не стартует
+     * и пишет причину.
+     *
+     * @param args не используются
+     */
     public static void main(String[] args) {
         BotConfig config = BotConfig.fromEnvironment();
 

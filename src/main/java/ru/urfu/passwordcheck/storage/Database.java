@@ -8,10 +8,22 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+/**
+ * База SQLite в одном файле.
+ *
+ * <p>При создании сама создаёт файл и таблицы, если их ещё нет.
+ * Старые данные не трогает.
+ */
 public class Database {
 
     private final String url;
 
+    /**
+     * Открывает базу в файле.
+     *
+     * @param path путь к файлу, недостающие папки создадутся
+     * @throws StorageException если не получилось создать папку, файл или таблицы
+     */
     public Database(Path path) throws StorageException {
         Path absolutePath = path.toAbsolutePath();
 
@@ -26,6 +38,15 @@ public class Database {
         initialize();
     }
 
+    /**
+     * Открывает новое соединение с базой.
+     *
+     * <p>В нём включена проверка связей между таблицами, а если база
+     * занята, запрос ждёт до 5 секунд. Соединение нужно закрыть после себя.
+     *
+     * @return соединение
+     * @throws SQLException если открыть не получилось
+     */
     public Connection openConnection() throws SQLException {
         Connection connection = DriverManager.getConnection(url);
 
@@ -43,6 +64,11 @@ public class Database {
         }
     }
 
+    /**
+     * Создаёт таблицы пользователей и сервисов, если их нет.
+     *
+     * @throws StorageException если не получилось
+     */
     private void initialize() throws StorageException {
         try (Connection connection = openConnection();
              Statement statement = connection.createStatement()) {

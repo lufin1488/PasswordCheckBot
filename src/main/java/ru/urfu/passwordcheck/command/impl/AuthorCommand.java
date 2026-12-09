@@ -4,7 +4,16 @@ import ru.urfu.passwordcheck.command.Command;
 import ru.urfu.passwordcheck.command.Request;
 import ru.urfu.passwordcheck.command.Response;
 
+/**
+ * Команда {@code /author}: показывает авторов бота.
+ */
 public class AuthorCommand implements Command {
+
+    /**
+     * Создаёт команду.
+     */
+    public AuthorCommand() {
+    }
 
     @Override
     public String name() {

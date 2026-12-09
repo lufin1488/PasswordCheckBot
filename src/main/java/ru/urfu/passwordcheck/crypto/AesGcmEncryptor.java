@@ -1,24 +1,43 @@
 package ru.urfu.passwordcheck.crypto;
 
-import javax.crypto.SecretKey;
 import javax.crypto.Cipher;
+import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Objects;
-import java.security.SecureRandom;
 
+/**
+ * Шифрует строки через AES-256 (режим GCM).
+ *
+ * <p>Каждый раз берётся новый случайный IV, поэтому одно и то же
+ * слово шифруется по-разному. IV лежит в начале зашифрованной строки.
+ *
+ * <p>Если строку подменить или взять другой ключ, расшифровать не выйдет.
+ */
 public final class AesGcmEncryptor implements Encryptor {
+
+    /**
+     * Длина ключа в байтах.
+     */
     static final int KEY_LENGTH_BYTES = 32;
+
     private static final int IV_LENGTH_BYTES = 12;
     private static final int TAG_LENGTH_BITS = 128;
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";
 
-
     private final SecretKey key;
     private final SecureRandom random = new SecureRandom();
 
+    /**
+     * Создаёт шифратор с ключом.
+     *
+     * @param key ключ AES на 32 байта
+     * @throws NullPointerException если ключ {@code null}
+     * @throws IllegalArgumentException если ключ не 32 байта
+     */
     public AesGcmEncryptor(SecretKey key) {
         Objects.requireNonNull(key, "Ключ null");
 
@@ -29,6 +48,14 @@ public final class AesGcmEncryptor implements Encryptor {
         this.key = key;
     }
 
+    /**
+     * Шифрует строку.
+     *
+     * @param plaintext открытый текст, можно и пустую строку
+     * @return зашифрованная строка в Base64
+     * @throws NullPointerException если текст {@code null}
+     * @throws CryptoException если зашифровать не получилось
+     */
     @Override
     public String encrypt(String plaintext) throws CryptoException {
         Objects.requireNonNull(plaintext, "В качестве текста передано Null");
@@ -50,9 +77,17 @@ public final class AesGcmEncryptor implements Encryptor {
         } catch (GeneralSecurityException exception) {
             throw new CryptoException("Не удалось зашифровать данные", exception);
         }
-
     }
 
+    /**
+     * Расшифровывает строку, которую вернул {@link #encrypt(String)}.
+     *
+     * @param ciphertext зашифрованная строка
+     * @return исходный текст
+     * @throws NullPointerException если строка {@code null}
+     * @throws CryptoException если это не Base64, строка слишком короткая,
+     *                         её подменили или ключ не тот
+     */
     @Override
     public String decrypt(String ciphertext) throws CryptoException {
         Objects.requireNonNull(ciphertext, "В качестве текста передано Null");

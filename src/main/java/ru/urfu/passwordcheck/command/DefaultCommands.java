@@ -8,11 +8,20 @@ import ru.urfu.passwordcheck.strength.RuleBasedStrengthEvaluator;
 import ru.urfu.passwordcheck.storage.UserRepository;
 import ru.urfu.passwordcheck.storage.ServiceRepository;
 
+/**
+ * Собирает реестр со всеми командами бота.
+ */
 public final class DefaultCommands {
 
     private DefaultCommands() {
     }
 
+    /**
+     * Реестр с командами, которым не нужна база:
+     * {@code /about}, {@code /author}, {@code /gen}, {@code /strength}, {@code /help}.
+     *
+     * @return реестр команд
+     */
     public static CommandRegistry createRegistry() {
         CommandRegistry registry = new CommandRegistry();
 
@@ -32,6 +41,14 @@ public final class DefaultCommands {
 
         return registry;
     }
+
+    /**
+     * Реестр со всеми командами, включая {@code /start} и {@code /services}.
+     *
+     * @param users хранилище пользователей
+     * @param services хранилище сервисов
+     * @return реестр команд
+     */
     public static CommandRegistry createRegistry(
             UserRepository users,
             ServiceRepository services) {
