@@ -125,4 +125,37 @@ class RuleBasedStrengthEvaluatorTest {
 
         assertTrue(result.score() < 100);
     }
+    @Test
+    void detectsCombinedPatterns() {
+        StrengthResult result =
+                evaluator.evaluate("password7777!01.05.2005");
+
+        assertEquals(
+                java.util.List.of(
+                        "Обнаружены словарные совпадения",
+                        "Обнаружены повторения одинаковых символов",
+                        "Пароль содержит календарную дату"
+                ),
+                result.reasons()
+        );
+    }
+
+    @Test
+    void preservesRepeatedGroupEntropy() {
+        StrengthResult result =
+                evaluator.evaluate("Ab7!Ab7!");
+
+        double expected = 4 * Math.log(95) / Math.log(2) + 1;
+
+        assertEquals(expected, result.entropy(), 0.0001);
+
+        assertEquals(
+                (int) Math.round(expected / 80 * 100),
+                result.score()
+        );
+
+        assertTrue(result.reasons().contains(
+                "Пароль состоит из повторяющихся групп"
+        ));
+    }
 }
