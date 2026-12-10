@@ -8,10 +8,21 @@ import ru.urfu.passwordcheck.storage.UserRepository;
 
 import java.util.Objects;
 
+/**
+ * Команда {@code /start}: регистрирует пользователя и здоровается.
+ *
+ * <p>Можно вызывать сколько угодно раз, данные не теряются.
+ */
 public final class StartCommand implements Command {
 
     private final UserRepository users;
 
+    /**
+     * Создаёт команду.
+     *
+     * @param users хранилище пользователей
+     * @throws NullPointerException если хранилище {@code null}
+     */
     public StartCommand(UserRepository users) {
         this.users = Objects.requireNonNull(users);
     }
@@ -39,6 +50,15 @@ public final class StartCommand implements Command {
                 """;
     }
 
+    /**
+     * Регистрирует пользователя и отвечает приветствием
+     * с подсказкой, как добавить сервис.
+     *
+     * <p>Если упало хранилище, пишет «попробуйте позже», без подробностей.
+     *
+     * @param request запрос пользователя, аргументы не нужны
+     * @return приветствие или сообщение об ошибке
+     */
     @Override
     public Response execute(Request request) {
         try {
@@ -52,7 +72,7 @@ public final class StartCommand implements Command {
         return new Response("""
                 Привет! Я PasswordCheck — бот для парольной гигиены.
 
-                Добавьте сервисы, которыми пользуетесь, — только названия, не пароли:
+                Добавьте сервисы, которыми пользуетесь:
                 /services add <название>
 
                 Список всех команд: /help

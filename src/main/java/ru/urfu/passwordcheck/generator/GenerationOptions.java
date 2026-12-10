@@ -1,6 +1,14 @@
 
 package ru.urfu.passwordcheck.generator;
 
+/**
+ * Параметры генерации пароля.
+ *
+ * @param length длина, от 8 до 128
+ * @param letters нужны ли буквы
+ * @param digits нужны ли цифры
+ * @param symbols нужны ли спецсимволы
+ */
 public record GenerationOptions(
         int length,
         boolean letters,
@@ -8,6 +16,12 @@ public record GenerationOptions(
         boolean symbols
 ) {
 
+    /**
+     * Проверяет параметры.
+     *
+     * @throws IllegalArgumentException если длина не от 8 до 128
+     *                                  или не выбран ни один вид символов
+     */
     public GenerationOptions {
 
         if (length < 8 || length > 128) {

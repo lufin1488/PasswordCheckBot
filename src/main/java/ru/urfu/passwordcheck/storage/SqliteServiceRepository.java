@@ -13,11 +13,28 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Хранилище сервисов в SQLite.
+ *
+ * <p>Названия лежат в базе только в зашифрованном виде. Одно и то же
+ * название каждый раз шифруется по-разному, поэтому искать по нему
+ * приходится после расшифровки сервисов пользователя.
+ *
+ * <p>Добавление и удаление идут в транзакции, так что одновременные
+ * запросы не создают дублей.
+ */
 public class SqliteServiceRepository implements ServiceRepository {
 
     private final Database database;
     private final Encryptor encryptor;
 
+    /**
+     * Создаёт хранилище.
+     *
+     * @param database база данных
+     * @param encryptor чем шифровать названия
+     * @throws NullPointerException если база или шифратор {@code null}
+     */
     public SqliteServiceRepository(
             Database database, Encryptor encryptor) {
 
@@ -165,6 +182,16 @@ public class SqliteServiceRepository implements ServiceRepository {
         }
     }
 
+    /**
+     * Ищет сервис пользователя по названию.
+     *
+     * @param connection открытое соединение
+     * @param ownerId id пользователя
+     * @param name название сервиса
+     * @return id записи или {@code null}, если не нашли
+     * @throws SQLException если запрос не прошёл
+     * @throws CryptoException если не получилось расшифровать название
+     */
     private Long findServiceId(
             Connection connection, long ownerId, String name)
             throws SQLException, CryptoException {
@@ -195,6 +222,13 @@ public class SqliteServiceRepository implements ServiceRepository {
         return null;
     }
 
+    /**
+     * Откатывает транзакцию. Если откат тоже упал, эта ошибка
+     * прицепляется к исходной, чтобы её не потерять.
+     *
+     * @param transaction запрос с открытой транзакцией
+     * @param original ошибка, из-за которой откатываем
+     */
     private void rollback(Statement transaction, Exception original) {
         try {
             transaction.execute("ROLLBACK");
