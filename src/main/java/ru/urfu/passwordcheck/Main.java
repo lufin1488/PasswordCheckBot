@@ -4,7 +4,9 @@ import ru.urfu.passwordcheck.command.CommandMessageHandler;
 import ru.urfu.passwordcheck.command.CommandRegistry;
 import ru.urfu.passwordcheck.command.DefaultCommands;
 import ru.urfu.passwordcheck.config.BotConfig;
-import ru.urfu.passwordcheck.transport.TelegramTransport;
+import ru.urfu.passwordcheck.transport.EnhancedTelegramTransport;
+import ru.urfu.passwordcheck.formatting.HtmlMessageHandler;
+import ru.urfu.passwordcheck.formatting.HtmlResponseFormatter;
 
 import ru.urfu.passwordcheck.crypto.AesGcmEncryptor;
 import ru.urfu.passwordcheck.crypto.Encryptor;
@@ -84,9 +86,14 @@ public class Main {
             return;
         }
 
-        TelegramTransport transport = new TelegramTransport(
-                config.token(),
-                new CommandMessageHandler(registry));
+        EnhancedTelegramTransport transport =
+                new EnhancedTelegramTransport(
+                        config.token(),
+                        new HtmlMessageHandler(
+                                new CommandMessageHandler(registry),
+                                new HtmlResponseFormatter()
+                        )
+                );
 
         transport.start();
         System.out.println("Бот запущен");
