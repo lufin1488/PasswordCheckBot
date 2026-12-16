@@ -1,6 +1,7 @@
 
 package ru.urfu.passwordcheck.command;
 
+import ru.urfu.passwordcheck.leak.PasswordLeakChecker;
 import ru.urfu.passwordcheck.command.impl.*;
 import ru.urfu.passwordcheck.generator.SecurePasswordGenerator;
 import ru.urfu.passwordcheck.strength.PasswordDictionary;
@@ -57,6 +58,26 @@ public final class DefaultCommands {
 
         registry.register(new StartCommand(users));
         registry.register(new ServicesCommand(users, services));
+
+        return registry;
+    }
+
+    /**
+     * Реестр команд с поддержкой проверки паролей по базе утечек.
+     *
+     * @param users хранилище пользователей
+     * @param services хранилище сервисов
+     * @param checker компонент проверки утечек
+     * @return реестр команд
+     */
+    public static CommandRegistry createRegistry(
+            UserRepository users,
+            ServiceRepository services,
+            PasswordLeakChecker checker) {
+
+        CommandRegistry registry = createRegistry(users, services);
+
+        registry.register(new CheckCommand(checker));
 
         return registry;
     }

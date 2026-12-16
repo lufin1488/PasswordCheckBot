@@ -20,6 +20,11 @@ import ru.urfu.passwordcheck.storage.SqliteUserRepository;
 import ru.urfu.passwordcheck.storage.SqliteServiceRepository;
 import ru.urfu.passwordcheck.storage.StorageException;
 
+import ru.urfu.passwordcheck.leak.PasswordLeakChecker;
+import ru.urfu.passwordcheck.leak.HibpPasswordLeakChecker;
+import ru.urfu.passwordcheck.leak.HibpRangeClient;
+import ru.urfu.passwordcheck.leak.CachedRangeClient;
+
 import java.nio.file.Path;
 
 /**
@@ -74,8 +79,16 @@ public class Main {
                             database, encryptor
                     );
 
+            PasswordLeakChecker checker = new HibpPasswordLeakChecker(
+                    new CachedRangeClient(
+                            new HibpRangeClient(),
+                            128
+                    )
+            );
+
             registry = DefaultCommands.createRegistry(
-                    users, services
+                    users, services, checker
+
             );
 
         } catch (StorageException | CryptoException exception) {

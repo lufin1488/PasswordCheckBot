@@ -170,4 +170,72 @@ class HtmlResponseFormatterTest {
                 )
         );
     }
+
+    @Test
+    void formatsLeakedPasswordResult() {
+        assertEquals(
+                "<b>Проверка пароля:</b>\n\n"
+                        + "<b>Пароль обнаружен в базе утечек.</b>\n"
+                        + "Количество совпадений: <b>125</b>",
+                formatter.format(
+                        "/check test123",
+                        "Проверка пароля:\n\n"
+                                + "Пароль обнаружен в базе утечек.\n"
+                                + "Количество совпадений: 125"
+                )
+        );
+    }
+
+    @Test
+    void formatsPasswordNotFound() {
+        assertEquals(
+                "<b>Проверка пароля:</b>\n\n"
+                        + "<b>Пароль не обнаружен в известных утечках.</b>\n\n"
+                        + "<i>Это не гарантирует его безопасность.</i>",
+                formatter.format(
+                        "/check test123",
+                        "Проверка пароля:\n\n"
+                                + "Пароль не обнаружен в известных утечках.\n\n"
+                                + "Это не гарантирует его безопасность."
+                )
+        );
+    }
+
+    @Test
+    void formatsPasswordChangeRecommendation() {
+        String recommendation =
+                "Рекомендуется сменить этот пароль "
+                        + "во всех сервисах, где он используется.";
+
+        assertEquals(
+                "<i>" + recommendation + "</i>",
+                formatter.format("/check test123", recommendation)
+        );
+    }
+
+    @Test
+    void formatsLeakCheckError() {
+        assertEquals(
+                "<b>Ошибка</b>\n"
+                        + "Не удалось проверить пароль. Попробуйте позже.",
+                formatter.format(
+                        "/check test123",
+                        "Не удалось проверить пароль. Попробуйте позже."
+                )
+        );
+    }
+
+    @Test
+    void formatsCheckUsage() {
+        assertEquals(
+                "<b>Ошибка</b>\n"
+                        + "Укажите один тестовый пароль.\n"
+                        + "<code>/check &lt;пароль&gt;</code>",
+                formatter.format(
+                        "/check",
+                        "Укажите один тестовый пароль.\n"
+                                + "/check <пароль>"
+                )
+        );
+    }
 }
