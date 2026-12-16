@@ -106,6 +106,14 @@ public final class HtmlResponseFormatter {
             );
         }
 
+        if (line.startsWith("Количество совпадений: ")
+                && command.equals("/check")) {
+            return "Количество совпадений: "
+                    + HtmlFormatter.bold(
+                    line.substring("Количество совпадений: ".length())
+            );
+        }
+
         if (isHeading(line)) {
             return HtmlFormatter.bold(line);
         }
@@ -135,6 +143,9 @@ public final class HtmlResponseFormatter {
                  "Ваши сервисы:",
                  "Список сервисов пуст.",
                  "Оценка стойкости пароля:",
+                 "Проверка пароля:",
+                 "Пароль обнаружен в базе утечек.",
+                 "Пароль не обнаружен в известных утечках.",
                  "Приблизительное время подбора:",
                  "Результаты анализа:",
                  "Примеры:",
@@ -149,7 +160,10 @@ public final class HtmlResponseFormatter {
         return line.startsWith("Время рассчитано")
                 || line.startsWith("Ни один пароль")
                 || line.startsWith("Сохраняются только названия")
-                || line.startsWith("Повторный вызов безопасен");
+                || line.startsWith("Повторный вызов безопасен")
+                || line.startsWith("Рекомендуется сменить этот пароль")
+                || line.startsWith("Это не гарантирует его безопасность")
+                || line.startsWith("Используйте только тестовые пароли");
     }
 
     private boolean isError(String line) {
